@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ផ្នែកលក់ទំនិញ | KH POS</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --accent: #3b82f6;
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --border: rgba(255, 255, 255, 0.1);
+            --success: #10b981;
+            --danger: #f43f5e;
+        }
+
+        * { box-sizing: border-box; transition: all 0.2s ease; }
+        
+        body { 
+            font-family: 'Plus Jakarta Sans', 'Kantumruy Pro', sans-serif; 
+            background: radial-gradient(circle at top left, #1e293b, #0f172a);
+            background-attachment: fixed;
+            color: var(--text-main);
+            margin: 0;
+            padding-bottom: 120px;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 25px; }
+
+        .header-row { margin-bottom: 30px; }
+        .header-row h1 { font-size: 2.2rem; font-weight: 800; margin: 0; }
+
+        .terminal-grid {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 30px;
+            align-items: start;
+        }
+
+        /* --- GLASS FORM CARD --- */
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 35px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .search-box { position: relative; margin-bottom: 25px; }
+        .search-box input {
+            width: 100%;
+            padding: 15px 20px 15px 50px;
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+        .search-box input:focus { outline: none; border-color: var(--accent); background: rgba(255, 255, 255, 0.1); }
+        .search-icon { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); opacity: 0.5; }
+
+        .form-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+        label { font-weight: 700; font-size: 0.9rem; color: var(--text-sub); text-transform: uppercase; }
+
+        select, input[type="number"] {
+            padding: 15px;
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            background: rgba(15, 23, 42, 0.5);
+            color: white;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        .btn-add {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 10px;
+        }
+        .btn-add:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3); }
+
+        /* --- DIGITAL RECEIPT --- */
+        .receipt-card {
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 30px;
+            position: sticky;
+            top: 25px;
+        }
+
+        .receipt-header {
+            display: flex;
+            justify-content: space-between;
+            padding-bottom: 20px;
+            border-bottom: 1px dashed var(--border);
+            margin-bottom: 20px;
+        }
+
+        .receipt-items { max-height: 300px; overflow-y: auto; margin-bottom: 25px; }
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .item-info { display: flex; flex-direction: column; }
+        .item-name { font-weight: 600; font-size: 0.95rem; }
+        .item-meta { font-size: 0.8rem; color: var(--text-sub); }
+        .item-price { font-weight: 700; color: var(--accent); }
+
+        /* --- PAYMENT OPTIONS --- */
+        .pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 25px; }
+        .pay-opt {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+        .pay-opt.active { border-color: var(--accent); background: rgba(59, 130, 246, 0.1); }
+        .pay-opt input { display: none; }
+
+        .total-box {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 20px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .total-amount { font-size: 1.8rem; font-weight: 800; color: #fff; }
+
+        .btn-checkout {
+            background: var(--success);
+            color: white;
+            text-decoration: none;
+            padding: 18px;
+            border-radius: 15px;
+            display: block;
+            text-align: center;
+            font-weight: 800;
+            font-size: 1.1rem;
+        }
+
+        /* --- DOCK NAV --- */
+        .dock-nav {
+            position: fixed;
+            bottom: 25px; left: 50%; transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+            padding: 8px 16px; border-radius: 20px;
+            display: flex; align-items: center; gap: 10px;
+            border: 1px solid var(--border);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            z-index: 1000;
+        }
+        .dock-btn {
+            text-decoration: none; color: var(--text-sub);
+            padding: 10px 15px; border-radius: 15px;
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            font-size: 0.7rem; font-weight: 700;
+        }
+        .dock-btn.active { color: #fff; background: rgba(255, 255, 255, 0.1); }
+        .logout-btn { background: none; border: none; color: var(--danger); cursor: pointer; padding: 10px; font-size: 1.2rem; }
+
+        @media (max-width: 950px) {
+            .terminal-grid { grid-template-columns: 1fr; }
+            .receipt-card { position: static; }
+            .dock-nav { width: 90%; justify-content: space-around; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header class="header-row">
+            <h1>ផ្នែកលក់ទំនិញ</h1>
+        </header>
+
+        <div class="terminal-grid">
+            <div class="glass-card">
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="liveSearchInput" placeholder="ស្វែងរកទំនិញ..." onkeyup="filterItems()">
+                </div>
+
+                <form method="post" class="pos-form">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label>ជ្រើសរើសទំនិញ</label>
+                        {{ item_form.product }}
+                    </div>
+
+                    <div class="form-group">
+                        <label>បរិមាណទំនិញ</label>
+                        {{ item_form.quantity }}
+                    </div>
+
+                    <button type="submit" class="btn-add">
+                        ➕ បញ្ចូលទៅក្នុងកញ្ចប់លក់
+                    </button>
+                </form>
+            </div>
+
+            <div class="receipt-card">
+                <div class="receipt-header">
+                    <span style="font-weight: 800;">វិក្កយបត្រសង្ខេប</span>
+                    <span style="color: var(--text-sub);">#{{ items|length }} មុខ</span>
+                </div>
+                
+                <div class="receipt-items">
+                    {% for item in items %}
+                    <div class="item-row">
+                        <div class="item-info">
+                            <span class="item-name">{{ item.product.name }}</span>
+                            <span class="item-meta">Qty: {{ item.quantity }} × ${{ item.product.price }}</span>
+                        </div>
+                        <span class="item-price">${{ item.subtotal }}</span>
+                    </div>
+                    {% empty %}
+                    <div style="text-align: center; padding: 40px 0; opacity: 0.3;">
+                        មិនទាន់មានទំនិញទេ
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <label style="display: block; margin-bottom: 12px;">វិធីសាស្ត្រទូទាត់</label>
+                <div class="pay-grid">
+                    <label class="pay-opt active" id="lCash">
+                        <input type="radio" name="payment_method" value="cash" checked onclick="setPay('cash')">
+                        💵 Cash
+                    </label>
+                    <label class="pay-opt" id="lQR">
+                        <input type="radio" name="payment_method" value="qr" onclick="setPay('qr')">
+                        📱 Scan QR
+                    </label>
+                </div>
+
+                <div class="total-box">
+                    <span style="font-weight: 700; color: var(--text-sub);">សរុបរួម</span>
+                    <span class="total-amount">${{ order.total }}</span>
+                </div>
+
+                {% if items %}
+                <a href="/sales/orders/" class="btn-checkout">
+                    បង់ប្រាក់ឥឡូវនេះ
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <nav class="dock-nav">
+        <a href="/sales/orders/new/" class="dock-btn active"><i>🛒</i><span>លក់</span></a>
+        <a href="/sales/products/" class="dock-btn"><i>📦</i><span>ទំនិញ</span></a>
+        <a href="/sales/orders/" class="dock-btn"><i>📊</i><span>ប្រវត្តិ</span></a>
+        <div style="width: 1px; height: 24px; background: var(--border); margin: 0 5px;"></div>
+        <form action="{% url 'logout' %}" method="post" style="margin:0;">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn">🚪</button>
+        </form>
+    </nav>
+
+    <script>
+        function filterItems() {
+            let filter = document.getElementById('liveSearchInput').value.toLowerCase();
+            let options = document.querySelector('select[name="product"]').options;
+            for (let opt of options) {
+                opt.style.display = opt.text.toLowerCase().includes(filter) ? "" : "none";
+            }
+        }
+
+        function setPay(method) {
+            document.getElementById('lCash').classList.toggle('active', method === 'cash');
+            document.getElementById('lQR').classList.toggle('active', method === 'qr');
+        }
+    </script>
+</body>
+</html>
